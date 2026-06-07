@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chats</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --wa-header: #84cc16;
+      --wa-header-dark: #65a30d;
+      --wa-bg: #ffffff;
+      --wa-sent: #d9fdd3;
+      --wa-received: #ffffff;
+      --wa-agent-bubble: #d9fdd3;
+      --wa-input-bg: #ffffff;
+      --wa-text: #111b21;
+      --wa-meta: #667781;
+      --wa-border: #e9edef;
+      --wa-accent-lucas: #e542a3;
+      --wa-accent-sally: #53bdeb;
+      --wa-accent-agent: #25d366;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+      background: #111b21;
+      color: var(--wa-text);
+    }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden { display: none !important; }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--wa-bg);
+    }
+
+    /* Home / chat list */
+    .home-view {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #fff;
+    }
+
+    .home-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--wa-header);
+      color: #fff;
+      min-height: 60px;
+      flex-shrink: 0;
+    }
+
+    .home-header h1 {
+      font-size: 22px;
+      font-weight: 500;
+    }
+
+    .home-header-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .home-header-actions button {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .home-header-actions button:hover { background: rgba(255,255,255,0.1); }
+    .home-header-actions svg { width: 22px; height: 22px; fill: currentColor; }
+
+    .home-banner {
+      background: #f0f2f5;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--wa-meta);
+      border-bottom: 1px solid var(--wa-border);
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      list-style: none;
+    }
+
+    .chat-list-empty {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--wa-meta);
+    }
+
+    .chat-list-empty svg {
+      width: 64px;
+      height: 64px;
+      fill: #cfd4d8;
+      margin-bottom: 16px;
+    }
+
+    .chat-list-empty h2 {
+      font-size: 18px;
+      color: var(--wa-text);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .chat-list-empty p {
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .create-hangout-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 24px;
+      background: var(--wa-header);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .create-hangout-inline:hover { background: var(--wa-header-dark); }
+
+    .chat-list-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #f0f2f5;
+      transition: background 0.15s;
+    }
+
+    .chat-list-item:hover { background: #f5f6f6; }
+
+    .chat-list-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #008069 0%, #25d366 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-list-avatar svg { width: 26px; height: 26px; fill: #fff; }
+
+    .chat-list-content { flex: 1; min-width: 0; }
+
+    .chat-list-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .chat-list-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--wa-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-list-time {
+      font-size: 12px;
+      color: var(--wa-meta);
+      flex-shrink: 0;
+    }
+
+    .chat-list-preview {
+      font-size: 14px;
+      color: var(--wa-meta);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hangout-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--wa-header);
+      background: #e7f8ef;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .dayof-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #e65100;
+      background: #fff3e0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .chat-list-avatar.dayof {
+      background: linear-gradient(135deg, #f57c00 0%, #ffb74d 100%);
+    }
+
+    .create-dayof-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 24px;
+      background: #f57c00;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .create-dayof-inline:hover { background: #e65100; }
+
+    .group-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #54656f;
+      background: #e9edef;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .chat-list-avatar.group {
+      background: linear-gradient(135deg, #54656f 0%, #8696a0 100%);
+    }
+
+    .chat-type-picker {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .chat-type-option {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 14px;
+      border: 2px solid var(--wa-border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .chat-type-option:hover { border-color: #c5ccd1; }
+
+    .chat-type-option.selected {
+      border-color: var(--wa-header);
+      background: #f0faf6;
+    }
+
+    .chat-type-option strong {
+      font-size: 14px;
+      color: var(--wa-text);
+    }
+
+    .chat-type-option span {
+      font-size: 12px;
+      color: var(--wa-meta);
+      line-height: 1.4;
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .create-group-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 24px;
+      background: #54656f;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .create-group-inline:hover { background: #3b4a54; }
+
+    .fab {
+      position: absolute;
+      right: 20px;
+      bottom: 24px;
+      width: 56px;
+      height: 56px;
+      border: none;
+      border-radius: 50%;
+      background: var(--wa-header);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .fab:hover { background: var(--wa-header-dark); }
+    .fab svg { width: 26px; height: 26px; fill: currentColor; }
+
+    /* Create hangout modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-overlay.hidden { display: none; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 16px 16px 0 0;
+      padding: 20px 20px 28px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-sheet h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .modal-sheet > p {
+      font-size: 14px;
+      color: var(--wa-meta);
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--wa-header);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      border: 1px solid var(--wa-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 16px;
+      font-family: inherit;
+      margin-bottom: 20px;
+      outline: none;
+    }
+
+    .form-input:focus { border-color: var(--wa-header); }
+
+    .member-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .member-chip.you { background: #e7f8ef; color: var(--wa-header); }
+    .member-chip.lucas { background: #fce4f3; color: var(--wa-accent-lucas); }
+    .member-chip.sally { background: #e3f4fc; color: var(--wa-accent-sally); }
+    .member-chip.agent {
+      background: #e7f8ef;
+      color: var(--wa-accent-agent);
+      border: 1px dashed var(--wa-accent-agent);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+    }
+
+    .modal-btn.secondary {
+      background: #f0f2f5;
+      color: var(--wa-text);
+    }
+
+    .modal-btn.primary {
+      background: var(--wa-header);
+      color: #fff;
+    }
+
+    .modal-btn.primary:hover { background: var(--wa-header-dark); }
+
+    /* Header */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 8px 10px 4px;
+      background: var(--wa-header);
+      color: #fff;
+      min-height: 60px;
+      flex-shrink: 0;
+    }
+
+    .header-back {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+
+    .header-back:hover { background: rgba(255,255,255,0.1); }
+
+    .header-back svg { width: 24px; height: 24px; }
+
+    .header-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #6b7b8a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-avatar svg { width: 22px; height: 22px; fill: #fff; }
+
+    .header-info { flex: 1; min-width: 0; }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-subtitle {
+      font-size: 13px;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 2px;
+    }
+
+    .header-actions button {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-actions button:hover { background: rgba(255,255,255,0.1); }
+    .header-actions svg { width: 22px; height: 22px; fill: currentColor; }
+
+    /* Messages area */
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 16px 12px;
+      background-color: #ffffff;
+      scroll-behavior: smooth;
+    }
+
+    .date-divider {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    .date-divider span {
+      background: rgba(255,255,255,0.92);
+      color: var(--wa-meta);
+      font-size: 12.5px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      box-shadow: 0 1px 0.5px rgba(11,20,26,0.13);
+    }
+
+    .message-row {
+      display: flex;
+      margin-bottom: 2px;
+    }
+
+    .message-row.outgoing { justify-content: flex-end; }
+    .message-row.incoming { justify-content: flex-start; }
+
+    .message-wrap {
+      max-width: 82%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message-row.outgoing .message-wrap { align-items: flex-end; }
+    .message-row.incoming .message-wrap { align-items: flex-start; }
+
+    .sender-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      margin: 0 8px 2px;
+      line-height: 1.2;
+    }
+
+    .sender-name.lucas { color: var(--wa-accent-lucas); }
+    .sender-name.sally { color: var(--wa-accent-sally); }
+    .sender-name.agent { color: var(--wa-accent-agent); }
+
+    .bubble {
+      position: relative;
+      padding: 6px 7px 8px 9px;
+      border-radius: 8px;
+      font-size: 14.2px;
+      line-height: 19px;
+      word-wrap: break-word;
+      box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+    }
+
+    .bubble.sent {
+      background: #ffffff;
+      color: var(--wa-header);
+      border-top-right-radius: 0;
+      box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+    }
+
+    .bubble.sent .bubble-text {
+      color: var(--wa-header);
+    }
+
+    .bubble.received {
+      background: var(--wa-received);
+      border-top-left-radius: 0;
+    }
+
+    .bubble.received.agent {
+      background: var(--wa-agent-bubble);
+    }
+
+    .bubble-text { display: inline; padding-right: 4px; }
+
+    .bubble-meta {
+      float: right;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin: 4px 0 -4px 12px;
+      position: relative;
+      top: 4px;
+    }
+
+    .bubble-time {
+      font-size: 11px;
+      color: var(--wa-meta);
+      line-height: 1;
+    }
+
+    .bubble.sent .bubble-time { color: rgba(101, 163, 13, 0.65); }
+
+    .bubble-tail {
+      position: absolute;
+      top: 0;
+      width: 8px;
+      height: 13px;
+    }
+
+    .bubble.sent .bubble-tail {
+      right: -8px;
+      background: radial-gradient(circle at 100% 0, transparent 8px, #ffffff 8px);
+    }
+
+    .bubble.received .bubble-tail {
+      left: -8px;
+      background: radial-gradient(circle at 0 0, transparent 8px, var(--wa-received) 8px);
+    }
+
+    .bubble.received.agent .bubble-tail {
+      background: radial-gradient(circle at 0 0, transparent 8px, var(--wa-agent-bubble) 8px);
+    }
+
+    /* Poll bubble */
+    .poll-bubble {
+      min-width: 260px;
+      padding: 8px 10px 10px;
+    }
+
+    .poll-question {
+      font-size: 14.2px;
+      font-weight: 500;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .poll-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .poll-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--wa-border);
+      border-radius: 8px;
+      background: #f8f9fa;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.35;
+      color: var(--wa-text);
+      transition: background 0.15s, border-color 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .poll-option:hover:not(:disabled) {
+      background: #eef7f1;
+      border-color: #25d366;
+    }
+
+    .poll-option:disabled {
+      cursor: default;
+    }
+
+    .poll-option.selected {
+      border-color: #25d366;
+      background: #e7f8ef;
+    }
+
+    .poll-option-voted-by {
+      font-size: 11px;
+      color: var(--wa-meta);
+      margin-top: 4px;
+    }
+
+    .poll-option-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: rgba(37, 211, 102, 0.15);
+      border-radius: 7px 0 0 7px;
+      width: 0;
+      transition: width 0.35s ease;
+      z-index: 0;
+    }
+
+    .poll-option-content {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .poll-radio {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #8696a0;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .poll-option.selected .poll-radio {
+      border-color: #25d366;
+    }
+
+    .poll-radio-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #25d366;
+      display: none;
+    }
+
+    .poll-option.selected .poll-radio-dot { display: block; }
+
+    .poll-option-label { flex: 1; }
+
+    .poll-option-count {
+      font-size: 12px;
+      color: var(--wa-meta);
+      flex-shrink: 0;
+      min-width: 28px;
+      text-align: right;
+    }
+
+    .poll-footer {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--wa-meta);
+      border-top: 1px solid var(--wa-border);
+      padding-top: 8px;
+    }
+
+    .event-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .event-card {
+      background: #f8f9fa;
+      border: 1px solid var(--wa-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .event-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+
+    .event-card-summary {
+      font-size: 12.5px;
+      color: var(--wa-meta);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .event-card-link {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--wa-header);
+      text-decoration: none;
+      padding: 6px 10px;
+      background: #e7f8ef;
+      border-radius: 6px;
+    }
+
+    .event-card-link:hover {
+      background: #d4f4e0;
+    }
+
+    .bubble-text a {
+      color: var(--wa-header);
+      font-weight: 500;
+      word-break: break-all;
+    }
+
+    .poll-closed-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--wa-header);
+      background: #e7f8ef;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .typing-indicator {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 12px 16px;
+      background: var(--wa-agent-bubble);
+      border-radius: 8px;
+      border-top-left-radius: 0;
+      box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+      width: fit-content;
+      margin-bottom: 4px;
+    }
+
+    .typing-indicator.visible { display: flex; }
+
+    .typing-indicator span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #90a4ae;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+
+    .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Input bar */
+    .chat-footer {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 5px 8px;
+      background: var(--wa-input-bg);
+      border-top: 1px solid var(--wa-border);
+      flex-shrink: 0;
+    }
+
+    .footer-icon {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      color: var(--wa-meta);
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .footer-icon:hover { background: #f0f2f5; }
+    .footer-icon svg { width: 24px; height: 24px; fill: currentColor; }
+
+    .input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: #f0f2f5;
+      border-radius: 8px;
+      min-height: 42px;
+      padding: 0 12px;
+    }
+
+    .input-wrap input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--wa-text);
+      outline: none;
+      padding: 9px 0;
+    }
+
+    .input-wrap input::placeholder { color: var(--wa-meta); }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: var(--wa-header);
+      color: #fff;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .send-btn:hover { background: var(--wa-header-dark); }
+    .bubble-text strong { font-weight: 600; }
+
+    .input-wrap input:disabled,
+    .send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .send-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+    .app.view-group-desc .chat-body,
+    .app.view-group-desc .chat-footer {
+      display: none;
+    }
+
+    .group-desc-page {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+      background: #f0f2f5;
+    }
+
+    .app.view-group-desc .group-desc-page {
+      display: flex;
+    }
+
+    .group-desc-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 8px;
+      background: var(--wa-header);
+      color: #fff;
+      min-height: 56px;
+      flex-shrink: 0;
+    }
+
+    .group-desc-back {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+
+    .group-desc-back:hover { background: rgba(255,255,255,0.1); }
+    .group-desc-back svg { width: 24px; height: 24px; fill: currentColor; }
+
+    .group-desc-header-title {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .group-desc-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 24px;
+    }
+
+    .group-desc-hero {
+      text-align: center;
+      padding: 8px 0 20px;
+    }
+
+    .group-desc-hero-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--wa-header);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .group-desc-hero-icon svg { width: 36px; height: 36px; fill: #fff; }
+
+    .group-desc-hero h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--wa-text);
+      margin-bottom: 4px;
+    }
+
+    .group-desc-hero p {
+      font-size: 14px;
+      color: var(--wa-meta);
+    }
+
+    .plan-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .plan-field {
+      background: #fff;
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.08);
+    }
+
+    .plan-field-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--wa-header);
+      margin-bottom: 6px;
+    }
+
+    .plan-field-value {
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--wa-text);
+      word-wrap: break-word;
+    }
+
+    .plan-field-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .plan-field-list li {
+      position: relative;
+      padding-left: 14px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .plan-field-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--wa-header);
+    }
+
+    .header-info-btn {
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    .header-info-btn:hover { opacity: 0.92; }
+
+    @media (min-width: 481px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .shell {
+        height: calc(100vh - 32px);
+        max-height: 900px;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .modal-overlay {
+        align-items: center;
+      }
+
+      .modal-sheet {
+        border-radius: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div id="homeView" class="home-view">
+      <header class="home-header">
+        <h1>Chats</h1>
+        <div class="home-header-actions">
+          <button type="button" aria-label="New chat" id="headerCreateBtn">
+            <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          </button>
+          <button type="button" aria-label="Menu">
+            <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="home-banner">
+        Start a normal group chat, plan a trip, or open a day-of hangout for live tips.
+      </div>
+      <ul class="chat-list" id="chatList"></ul>
+      <button class="fab" type="button" id="createChatFab" aria-label="New chat">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>
+      </button>
+    </div>
+
+    <div id="hangoutView" class="app hidden">
+    <header class="chat-header">
+      <button class="header-back" type="button" aria-label="Back" id="chatBackBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <div class="header-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      </div>
+      <button class="header-info-btn" type="button" id="openGroupDescBtn" aria-label="View group description">
+        <div class="header-title" id="chatHeaderTitle">Weekend Plans</div>
+        <div class="header-subtitle" id="headerSubtitle">Lucas, Sally, You</div>
+      </button>
+      <div class="header-actions">
+        <button type="button" aria-label="Video call">
+          <svg viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+        </button>
+        <button type="button" aria-label="Voice call">
+          <svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.01v-3.72c0-.54-.45-.99-.99-.99z"/></svg>
+        </button>
+        <button type="button" aria-label="Menu">
+          <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="chat-body" id="chatBody" aria-live="polite">
+      <div class="date-divider"><span>Today</span></div>
+    </main>
+
+    <section class="group-desc-page" id="groupDescPage" aria-hidden="true">
+      <div class="group-desc-header">
+        <button class="group-desc-back" type="button" id="closeGroupDescBtn" aria-label="Back to chat">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="group-desc-header-title">Group description</div>
+      </div>
+      <div class="group-desc-body">
+        <div class="group-desc-hero">
+          <div class="group-desc-hero-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          </div>
+          <h2 id="planHeroTitle">Weekend Plans</h2>
+          <p id="planHeroSubtitle">Confirmed trip details</p>
+        </div>
+        <div class="plan-fields" id="planFields"></div>
+      </div>
+    </section>
+
+    <footer class="chat-footer">
+      <button class="footer-icon" type="button" aria-label="Emoji">
+        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+      </button>
+      <button class="footer-icon" type="button" aria-label="Attach">
+        <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg>
+      </button>
+      <div class="input-wrap">
+        <input
+          id="messageInput"
+          type="text"
+          placeholder="Message"
+          autocomplete="off"
+          enterkeyhint="send"
+        />
+      </div>
+      <button class="send-btn" id="sendBtn" type="button" aria-label="Send">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </footer>
+    </div>
+  </div>
+
+  <div id="createModal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-labelledby="createModalTitle">
+      <h2 id="createModalTitle">New chat</h2>
+      <p>Choose the type of group chat you want to create.</p>
+
+      <div class="chat-type-picker">
+        <button type="button" class="chat-type-option selected" data-type="group" id="typeGroupBtn">
+          <strong>Group chat</strong>
+          <span>Lucas &amp; Sally only — a normal group conversation.</span>
+        </button>
+        <button type="button" class="chat-type-option" data-type="hangout" id="typeHangoutBtn">
+          <strong>Plan hangout</strong>
+          <span>Lucas, Sally &amp; Planning Agent — plan the trip together.</span>
+        </button>
+        <button type="button" class="chat-type-option" data-type="day_of" id="typeDayOfBtn">
+          <strong>Day-of hangout</strong>
+          <span>It's trip day in Brighton — live food, deals &amp; events nearby.</span>
+        </button>
+      </div>
+
+      <label class="form-label" for="chatNameInput">Group name</label>
+      <input class="form-input" id="chatNameInput" type="text" value="Group Chat" maxlength="60" />
+      <span class="form-label">Members</span>
+      <div class="member-chips" id="memberChips">
+        <span class="member-chip you">You</span>
+        <span class="member-chip lucas">Lucas</span>
+        <span class="member-chip sally">Sally</span>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn secondary" type="button" id="cancelCreateBtn">Cancel</button>
+        <button class="modal-btn primary" type="button" id="confirmCreateBtn">Create chat</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "/chat";
+    function initChatList() {
+      localStorage.removeItem("vibehack_chats");
+      localStorage.removeItem("vibehack_hangouts");
+      chats = [];
+    }
+    const chatBody = document.getElementById("chatBody");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const homeView = document.getElementById("homeView");
+    const hangoutView = document.getElementById("hangoutView");
+    const chatList = document.getElementById("chatList");
+    const createModal = document.getElementById("createModal");
+    const chatNameInput = document.getElementById("chatNameInput");
+    const memberChips = document.getElementById("memberChips");
+    const typeGroupBtn = document.getElementById("typeGroupBtn");
+    const typeHangoutBtn = document.getElementById("typeHangoutBtn");
+    const typeDayOfBtn = document.getElementById("typeDayOfBtn");
+    const chatBackBtn = document.getElementById("chatBackBtn");
+    const chatHeaderTitle = document.getElementById("chatHeaderTitle");
+    const appEl = hangoutView;
+    const groupDescPage = document.getElementById("groupDescPage");
+    const planFieldsEl = document.getElementById("planFields");
+    const openGroupDescBtn = document.getElementById("openGroupDescBtn");
+    const closeGroupDescBtn = document.getElementById("closeGroupDescBtn");
+    const headerSubtitle = document.getElementById("headerSubtitle");
+    const planHeroTitle = document.getElementById("planHeroTitle");
+    const planHeroSubtitle = document.getElementById("planHeroSubtitle");
+
+    const PLAN_FIELD_LABELS = [
+      { key: "location", label: "Destination" },
+      { key: "date", label: "Date" },
+      { key: "where_to_meet", label: "Meeting point" },
+      { key: "meetup_time", label: "Meetup time" },
+      { key: "vibe", label: "Vibe" },
+      { key: "activities", label: "Activities" },
+      { key: "group_size", label: "Group size" },
+      { key: "sources", label: "Sources" },
+    ];
+
+    let typingEl = null;
+    let isSending = false;
+    let savedPlan = null;
+    let chats = [];
+    let activeChat = null;
+    let selectedChatType = "group";
+    let activePollEl = null;
+    let pollVoting = false;
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function isAIChat(chat) {
+      return chat && (chat.type === "hangout" || chat.type === "day_of");
+    }
+
+    function isPlanHangout(chat) {
+      return chat && chat.type === "hangout";
+    }
+
+    function isDayOfChat(chat) {
+      return chat && chat.type === "day_of";
+    }
+
+    /** @deprecated use isPlanHangout */
+    function isHangoutChat(chat) {
+      return isAIChat(chat);
+    }
+
+    function saveChatsToStorage() {
+      /* chats stay in memory for this session only */
+    }
+
+    function formatListTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      const now = new Date();
+      if (d.toDateString() === now.toDateString()) {
+        return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      }
+      return d.toLocaleDateString([], { weekday: "short" });
+    }
+
+    function renderChatList() {
+      if (chats.length === 0) {
+        chatList.innerHTML = `
+          <li class="chat-list-empty">
+            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+            <h2>No chats yet</h2>
+            <p>Start a normal group chat, plan a trip with the Planning Agent, or jump into a day-of hangout for live Brighton tips.</p>
+            <div class="empty-actions">
+              <button class="create-group-inline" type="button" id="emptyGroupBtn">New group chat</button>
+              <button class="create-hangout-inline" type="button" id="emptyHangoutBtn">Plan hangout</button>
+              <button class="create-dayof-inline" type="button" id="emptyDayOfBtn">Day-of hangout</button>
+            </div>
+          </li>`;
+        document.getElementById("emptyGroupBtn")?.addEventListener("click", () => openCreateModal("group"));
+        document.getElementById("emptyHangoutBtn")?.addEventListener("click", () => openCreateModal("hangout"));
+        document.getElementById("emptyDayOfBtn")?.addEventListener("click", () => openCreateModal("day_of"));
+        return;
+      }
+
+      chatList.innerHTML = chats.map((c) => {
+        const isDayOf = isDayOfChat(c);
+        const isHangout = isPlanHangout(c);
+        let badge = '<span class="group-badge">Group</span>';
+        let avatarClass = " group";
+        if (isDayOf) {
+          badge = '<span class="dayof-badge">Day of</span>';
+          avatarClass = " dayof";
+        } else if (isHangout) {
+          badge = '<span class="hangout-badge">Plan</span>';
+          avatarClass = "";
+        }
+        const defaultPreview = isDayOf
+          ? "Live tips for food, deals & events"
+          : isHangout
+            ? "Planning Agent started the hangout"
+            : "Group chat";
+        return `
+        <li class="chat-list-item" data-id="${c.id}">
+          <div class="chat-list-avatar${avatarClass}" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          </div>
+          <div class="chat-list-content">
+            <div class="chat-list-top">
+              <span class="chat-list-name">${escapeHtml(c.name)}${badge}</span>
+              <span class="chat-list-time">${formatListTime(c.updatedAt || c.createdAt)}</span>
+            </div>
+            <div class="chat-list-preview">${escapeHtml(c.preview || defaultPreview)}</div>
+          </div>
+        </li>`;
+      }).join("");
+
+      chatList.querySelectorAll(".chat-list-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          const chat = chats.find((c) => c.id === item.dataset.id);
+          if (chat) openChat(chat, false);
+        });
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setSelectedChatType(type) {
+      selectedChatType = type;
+      typeGroupBtn.classList.toggle("selected", type === "group");
+      typeHangoutBtn.classList.toggle("selected", type === "hangout");
+      typeDayOfBtn.classList.toggle("selected", type === "day_of");
+      const names = { group: "Group Chat", hangout: "Weekend Plans", day_of: "Brighton · Today" };
+      chatNameInput.value = names[type] || "Group Chat";
+      memberChips.innerHTML = `
+        <span class="member-chip you">You</span>
+        <span class="member-chip lucas">Lucas</span>
+        <span class="member-chip sally">Sally</span>
+        ${type !== "group" ? '<span class="member-chip agent">Planning Agent · AI</span>' : ""}`;
+    }
+
+    function openCreateModal(type = "group") {
+      setSelectedChatType(type);
+      createModal.classList.remove("hidden");
+      createModal.setAttribute("aria-hidden", "false");
+      chatNameInput.focus();
+    }
+
+    function closeCreateModal() {
+      createModal.classList.add("hidden");
+      createModal.setAttribute("aria-hidden", "true");
+    }
+
+    async function createChat() {
+      const name = chatNameInput.value.trim() || ({
+        group: "Group Chat",
+        hangout: "Weekend Plans",
+        day_of: "Brighton · Today",
+      }[selectedChatType] || "Group Chat");
+      closeCreateModal();
+
+      try {
+        const response = await fetch("/chat/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, type: selectedChatType }),
+        });
+        if (!response.ok) throw new Error("Could not create chat");
+        const data = await response.json();
+        const chat = {
+          ...data.chat,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          preview: data.chat.preview,
+        };
+        chats = chats.filter((c) => c.id !== chat.id);
+        chats.unshift(chat);
+        saveChatsToStorage();
+        renderChatList();
+        await openChat(chat, true, data.seed_messages || [], data.welcome);
+      } catch (err) {
+        console.error(err);
+        alert("Could not create chat. Is the server running?");
+      }
+    }
+
+    function resetChatUi() {
+      chatBody.innerHTML = '<div class="date-divider"><span>Today</span></div>';
+      savedPlan = null;
+      activePollEl = null;
+      pollVoting = false;
+      hideGroupDescription();
+      headerSubtitle.textContent = "Lucas, Sally, You · Planning Agent";
+    }
+
+    function showHome() {
+      hideGroupDescription();
+      hangoutView.classList.add("hidden");
+      homeView.classList.remove("hidden");
+      activeChat = null;
+      renderChatList();
+    }
+
+    function updateChatHeader(chat) {
+      chatHeaderTitle.textContent = chat.name;
+      planHeroTitle.textContent = chat.name;
+      if (isPlanHangout(chat)) {
+        headerSubtitle.textContent = "Lucas, Sally, You · Planning Agent";
+        openGroupDescBtn.style.visibility = savedPlan ? "visible" : "hidden";
+      } else if (isDayOfChat(chat)) {
+        headerSubtitle.textContent = "Brighton · Live tips · Lucas, Sally";
+        openGroupDescBtn.style.visibility = "hidden";
+      } else {
+        headerSubtitle.textContent = "Lucas, Sally, You";
+        openGroupDescBtn.style.visibility = "hidden";
+      }
+    }
+
+    async function activateBackendSession(type, reset = false) {
+      await fetch("/chat/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type, reset }),
+      });
+    }
+
+    async function openChat(chat, isNew, seedMessages = [], welcome = "") {
+      activeChat = chat;
+      if (!isNew) {
+        await activateBackendSession(chat.type, false);
+      }
+      updateChatHeader(chat);
+      homeView.classList.add("hidden");
+      hangoutView.classList.remove("hidden");
+      resetChatUi();
+
+      if (isNew) {
+        if (Array.isArray(seedMessages)) {
+          for (const msg of seedMessages) {
+            appendMessage(msg.text, "received", msg.sender);
+          }
+        }
+        if (isAIChat(activeChat)) {
+          if (welcome) {
+            appendMessage(welcome, "received", "Planning Agent");
+          } else {
+            await loadWelcome();
+          }
+        }
+        setInputEnabled(true);
+        messageInput.focus();
+        return;
+      }
+
+      if (isPlanHangout(chat)) {
+        appendMessage(
+          "You're back in the hangout chat. Lucas, Sally, and the Planning Agent are here — pick up where you left off.",
+          "received",
+          "Planning Agent"
+        );
+      } else if (isDayOfChat(chat)) {
+        appendMessage(
+          "You're back on hangout day in Brighton. Tell the agent where you are for live suggestions.",
+          "received",
+          "Planning Agent"
+        );
+      } else {
+        appendMessage(
+          "You're back in the group chat with Lucas and Sally.",
+          "received",
+          "Lucas"
+        );
+      }
+      setInputEnabled(true);
+      messageInput.focus();
+    }
+
+    function updateChatPreview(text) {
+      if (!activeChat) return;
+      activeChat.preview = text.slice(0, 80);
+      activeChat.updatedAt = new Date().toISOString();
+      const idx = chats.findIndex((c) => c.id === activeChat.id);
+      if (idx >= 0) {
+        chats[idx] = { ...activeChat };
+        saveChatsToStorage();
+      }
+    }
+
+    document.getElementById("createChatFab").addEventListener("click", () => openCreateModal("group"));
+    document.getElementById("headerCreateBtn").addEventListener("click", () => openCreateModal("group"));
+    typeGroupBtn.addEventListener("click", () => setSelectedChatType("group"));
+    typeHangoutBtn.addEventListener("click", () => setSelectedChatType("hangout"));
+    typeDayOfBtn.addEventListener("click", () => setSelectedChatType("day_of"));
+    document.getElementById("cancelCreateBtn").addEventListener("click", closeCreateModal);
+    document.getElementById("confirmCreateBtn").addEventListener("click", createChat);
+    createModal.addEventListener("click", (e) => {
+      if (e.target === createModal) closeCreateModal();
+    });
+    chatBackBtn.addEventListener("click", showHome);
+
+    function normalizeMessageText(value) {
+      if (value == null) return "";
+      if (typeof value === "string") {
+        const trimmed = value.trim();
+        if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+          try {
+            return normalizeMessageText(JSON.parse(trimmed));
+          } catch (_) {
+            const match = trimmed.match(/\[\{'text':\s*'((?:\\'|[^'])*)'/s)
+              || trimmed.match(/\[\{"text":\s*"((?:\\"|[^"])*)"/s);
+            if (match) {
+              return match[1]
+                .replace(/\\n/g, "\n")
+                .replace(/\\'/g, "'")
+                .replace(/\\"/g, '"');
+            }
+          }
+        }
+        return value;
+      }
+      if (Array.isArray(value)) {
+        return value
+          .map((item) => {
+            if (typeof item === "string") return item;
+            if (item && typeof item === "object" && item.text) return item.text;
+            return String(item);
+          })
+          .join("\n");
+      }
+      if (typeof value === "object" && value.text) return value.text;
+      return String(value);
+    }
+
+    function formatBubbleContent(text) {
+      const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+        .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
+        .replace(/\n/g, "<br>");
+    }
+
+    function bubbleNeedsRichText(text) {
+      return /(\*\*|\n|https?:\/\/|\[[^\]]+\]\([^)]+\))/.test(text);
+    }
+
+    function setInputEnabled(enabled) {
+      sendBtn.disabled = !enabled;
+      messageInput.disabled = !enabled;
+      const waiting = isAIChat(activeChat) ? "Waiting for the group..." : "Message";
+      messageInput.placeholder = enabled ? "Message" : waiting;
+    }
+
+    function formatTime(date = new Date()) {
+      return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+
+    function senderClass(name) {
+      const key = name.toLowerCase();
+      if (key === "lucas") return "lucas";
+      if (key === "sally") return "sally";
+      if (key === "planning agent") return "agent";
+      return "";
+    }
+
+    function createBubble(text, type, sender) {
+      const row = document.createElement("div");
+      row.className = `message-row ${type === "sent" ? "outgoing" : "incoming"}`;
+
+      const wrap = document.createElement("div");
+      wrap.className = "message-wrap";
+
+      if (type === "received" && sender) {
+        const nameEl = document.createElement("div");
+        nameEl.className = `sender-name ${senderClass(sender)}`;
+        nameEl.textContent = sender;
+        wrap.appendChild(nameEl);
+      }
+
+      const bubble = document.createElement("div");
+      const isAgent = type === "received" && senderClass(sender) === "agent";
+      bubble.className = `bubble ${type}${isAgent ? " agent" : ""}`;
+
+      const tail = document.createElement("span");
+      tail.className = "bubble-tail";
+      tail.setAttribute("aria-hidden", "true");
+      bubble.appendChild(tail);
+
+      const textSpan = document.createElement("span");
+      textSpan.className = "bubble-text";
+      const displayText = normalizeMessageText(text);
+      if (type === "received" && bubbleNeedsRichText(displayText)) {
+        textSpan.innerHTML = formatBubbleContent(displayText);
+      } else {
+        textSpan.textContent = displayText;
+      }
+      bubble.appendChild(textSpan);
+
+      const meta = document.createElement("span");
+      meta.className = "bubble-meta";
+      meta.innerHTML = `<span class="bubble-time">${formatTime()}</span>`;
+      bubble.appendChild(meta);
+
+      wrap.appendChild(bubble);
+      row.appendChild(wrap);
+      return row;
+    }
+
+    function scrollToBottom() {
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function showTyping() {
+      if (typingEl) return;
+
+      const row = document.createElement("div");
+      row.className = "message-row incoming";
+      row.id = "typingRow";
+
+      const wrap = document.createElement("div");
+      wrap.className = "message-wrap";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "sender-name agent";
+      nameEl.textContent = "Planning Agent";
+      wrap.appendChild(nameEl);
+
+      typingEl = document.createElement("div");
+      typingEl.className = "typing-indicator visible";
+      typingEl.innerHTML = "<span></span><span></span><span></span>";
+      wrap.appendChild(typingEl);
+
+      row.appendChild(wrap);
+      chatBody.appendChild(row);
+      scrollToBottom();
+    }
+
+    function hideTyping() {
+      const row = document.getElementById("typingRow");
+      if (row) row.remove();
+      typingEl = null;
+    }
+
+    function appendMessage(text, type, sender) {
+      chatBody.appendChild(createBubble(text, type, sender));
+      scrollToBottom();
+    }
+
+    function appendEventCards(events) {
+      if (!Array.isArray(events) || events.length === 0) return;
+
+      const row = document.createElement("div");
+      row.className = "message-row incoming";
+
+      const wrap = document.createElement("div");
+      wrap.className = "message-wrap";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "sender-name agent";
+      nameEl.textContent = "Planning Agent";
+      wrap.appendChild(nameEl);
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble received agent poll-bubble";
+
+      const tail = document.createElement("span");
+      tail.className = "bubble-tail";
+      tail.setAttribute("aria-hidden", "true");
+      bubble.appendChild(tail);
+
+      const cards = document.createElement("div");
+      cards.className = "event-cards";
+      events.slice(0, 3).forEach((event) => {
+        const card = document.createElement("div");
+        card.className = "event-card";
+
+        const title = document.createElement("div");
+        title.className = "event-card-title";
+        title.textContent = event.title || "Event";
+        card.appendChild(title);
+
+        if (event.summary) {
+          const summary = document.createElement("div");
+          summary.className = "event-card-summary";
+          summary.textContent = event.summary;
+          card.appendChild(summary);
+        }
+
+        if (event.url) {
+          const link = document.createElement("a");
+          link.className = "event-card-link";
+          link.href = event.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Open on Eventbrite";
+          card.appendChild(link);
+        }
+
+        cards.appendChild(card);
+      });
+      bubble.appendChild(cards);
+
+      const meta = document.createElement("span");
+      meta.className = "bubble-meta";
+      meta.innerHTML = `<span class="bubble-time">${formatTime()}</span>`;
+      bubble.appendChild(meta);
+
+      wrap.appendChild(bubble);
+      row.appendChild(wrap);
+      chatBody.appendChild(row);
+      scrollToBottom();
+    }
+
+    function voterDisplayName(voter) {
+      if (voter === "You") return "You";
+      return voter;
+    }
+
+    function getPollCounts(poll) {
+      const counts = {};
+      poll.options.forEach((o) => { counts[o.id] = 0; });
+      Object.values(poll.votes || {}).forEach((id) => {
+        if (counts[id] !== undefined) counts[id] += 1;
+      });
+      return counts;
+    }
+
+    function votersForOption(poll, optionId) {
+      return Object.entries(poll.votes || {})
+        .filter(([, id]) => id === optionId)
+        .map(([name]) => voterDisplayName(name));
+    }
+
+    function renderPollOptions(pollEl, poll) {
+      const optionsEl = pollEl.querySelector(".poll-options");
+      if (!optionsEl) return;
+
+      const counts = poll.counts || getPollCounts(poll);
+      const total = poll.total_voters || Object.keys(poll.votes || {}).length || 0;
+      const closed = poll.status === "closed";
+      const maxCount = Math.max(...Object.values(counts), 1);
+
+      optionsEl.innerHTML = poll.options.map((opt) => {
+        const count = counts[opt.id] || 0;
+        const pct = closed && total > 0 ? Math.round((count / total) * 100) : 0;
+        const voters = votersForOption(poll, opt.id);
+        const isSelected = voters.length > 0;
+        const barWidth = closed ? `${(count / maxCount) * 100}%` : "0%";
+        const voterLine = voters.length
+          ? `<div class="poll-option-voted-by">${escapeHtml(voters.join(", "))}</div>`
+          : "";
+
+        return `
+          <button type="button" class="poll-option${isSelected ? " selected" : ""}"
+            data-option-id="${opt.id}" ${closed || pollVoting ? "disabled" : ""}>
+            <span class="poll-option-bar" style="width: ${barWidth}"></span>
+            <span class="poll-option-content">
+              <span class="poll-radio"><span class="poll-radio-dot"></span></span>
+              <span class="poll-option-label">
+                ${escapeHtml(opt.label)}
+                ${voterLine}
+              </span>
+              ${closed ? `<span class="poll-option-count">${pct}%</span>` : ""}
+            </span>
+          </button>`;
+      }).join("");
+
+      const footer = pollEl.querySelector(".poll-footer");
+      if (footer) {
+        if (closed && poll.winner) {
+          footer.textContent = `${poll.total_voters || total} vote${total === 1 ? "" : "s"} · ${poll.winner.label} wins`;
+        } else {
+          footer.textContent = "Tap an option to vote";
+        }
+      }
+    }
+
+    function appendPoll(poll) {
+      const row = document.createElement("div");
+      row.className = "message-row incoming";
+      row.dataset.pollId = poll.id;
+
+      const wrap = document.createElement("div");
+      wrap.className = "message-wrap";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "sender-name agent";
+      nameEl.textContent = "Planning Agent";
+      wrap.appendChild(nameEl);
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble received agent poll-bubble";
+
+      const tail = document.createElement("span");
+      tail.className = "bubble-tail";
+      tail.setAttribute("aria-hidden", "true");
+      bubble.appendChild(tail);
+
+      const questionEl = document.createElement("div");
+      questionEl.className = "poll-question";
+      questionEl.textContent = poll.question;
+      bubble.appendChild(questionEl);
+
+      const optionsEl = document.createElement("div");
+      optionsEl.className = "poll-options";
+      bubble.appendChild(optionsEl);
+
+      const footerEl = document.createElement("div");
+      footerEl.className = "poll-footer";
+      footerEl.textContent = "Tap an option to vote";
+      bubble.appendChild(footerEl);
+
+      const meta = document.createElement("span");
+      meta.className = "bubble-meta";
+      meta.innerHTML = `<span class="bubble-time">${formatTime()}</span>`;
+      bubble.appendChild(meta);
+
+      wrap.appendChild(bubble);
+      row.appendChild(wrap);
+      chatBody.appendChild(row);
+      activePollEl = row;
+      renderPollOptions(row, poll);
+
+      row.querySelectorAll(".poll-option").forEach((btn) => {
+        btn.addEventListener("click", () => submitPollVote(btn.dataset.optionId));
+      });
+
+      scrollToBottom();
+    }
+
+    function updatePollElement(poll) {
+      if (!activePollEl) return;
+      if (poll.status === "closed") {
+        const badge = document.createElement("div");
+        badge.className = "poll-closed-badge";
+        badge.textContent = "Poll closed";
+        const question = activePollEl.querySelector(".poll-question");
+        if (question && !activePollEl.querySelector(".poll-closed-badge")) {
+          question.before(badge);
+        }
+      }
+      renderPollOptions(activePollEl, poll);
+    }
+
+    async function submitPollVote(optionId) {
+      if (pollVoting || !activePollEl || !isDayOfChat(activeChat)) return;
+
+      pollVoting = true;
+      setInputEnabled(false);
+
+      try {
+        const response = await fetch("/chat/poll/vote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ option_id: optionId, chat_type: activeChat?.type }),
+        });
+        if (!response.ok) throw new Error("Vote failed");
+        const data = await response.json();
+        if (data.error) throw new Error(data.error);
+
+        const partialPoll = {
+          ...data.poll,
+          votes: { You: optionId },
+          status: "open",
+          counts: { ...data.poll.counts, [optionId]: 1 },
+          total_voters: 1,
+        };
+        updatePollElement(partialPoll);
+
+        let votes = { You: optionId };
+        for (const ev of data.dummy_vote_events || []) {
+          await sleep(450);
+          votes = { ...votes, [ev.sender]: ev.option_id };
+          const counts = getPollCounts({ ...data.poll, votes });
+          updatePollElement({
+            ...data.poll,
+            votes,
+            status: "open",
+            counts,
+            total_voters: Object.keys(votes).length,
+          });
+        }
+
+        await sleep(300);
+        updatePollElement(data.poll);
+
+        if (Array.isArray(data.post_vote_reactions)) {
+          for (const reaction of data.post_vote_reactions) {
+            await sleep(450);
+            appendMessage(reaction.text, "received", reaction.sender);
+          }
+        }
+
+        if (data.agent_reply) {
+          await sleep(500);
+          appendMessage(data.agent_reply, "received", "Planning Agent");
+          updateChatPreview(normalizeMessageText(data.agent_reply));
+        }
+      } catch (err) {
+        console.error(err);
+        appendMessage("Could not register your vote. Try again.", "received", "Planning Agent");
+      } finally {
+        pollVoting = false;
+        setInputEnabled(true);
+        messageInput.focus();
+      }
+    }
+
+    function formatFieldValue(value) {
+      if (value == null || value === "") return "—";
+      if (Array.isArray(value)) {
+        const items = value.map((item) => String(item).trim()).filter(Boolean);
+        return items.length ? items : "—";
+      }
+      return String(value).trim() || "—";
+    }
+
+    function renderPlanField(label, rawValue) {
+      const box = document.createElement("div");
+      box.className = "plan-field";
+
+      const labelEl = document.createElement("div");
+      labelEl.className = "plan-field-label";
+      labelEl.textContent = label;
+      box.appendChild(labelEl);
+
+      const formatted = formatFieldValue(rawValue);
+
+      if (Array.isArray(formatted)) {
+        const list = document.createElement("ul");
+        list.className = "plan-field-list";
+        formatted.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          list.appendChild(li);
+        });
+        box.appendChild(list);
+      } else {
+        const valueEl = document.createElement("div");
+        valueEl.className = "plan-field-value";
+        valueEl.textContent = formatted;
+        box.appendChild(valueEl);
+      }
+
+      return box;
+    }
+
+    function populateGroupDescription(plan) {
+      planFieldsEl.innerHTML = "";
+
+      PLAN_FIELD_LABELS.forEach(({ key, label }) => {
+        planFieldsEl.appendChild(renderPlanField(label, plan[key]));
+      });
+
+      const destination = formatFieldValue(plan.location);
+      if (destination !== "—") {
+        planHeroTitle.textContent = destination;
+        planHeroSubtitle.textContent = "Confirmed trip details";
+        headerSubtitle.textContent = `${destination} · Tap to view plan`;
+      }
+    }
+
+    function showGroupDescription(plan) {
+      savedPlan = plan;
+      populateGroupDescription(plan);
+      appEl.classList.add("view-group-desc");
+      groupDescPage.setAttribute("aria-hidden", "false");
+    }
+
+    function hideGroupDescription() {
+      appEl.classList.remove("view-group-desc");
+      groupDescPage.setAttribute("aria-hidden", "true");
+    }
+
+    openGroupDescBtn.addEventListener("click", () => {
+      if (savedPlan && isPlanHangout(activeChat)) showGroupDescription(savedPlan);
+    });
+
+    closeGroupDescBtn.addEventListener("click", hideGroupDescription);
+
+    async function renderTurnResponse(data) {
+      if (data.final_plan) {
+        if (Array.isArray(data.group_reactions) && data.group_reactions.length > 0) {
+          for (const reaction of data.group_reactions) {
+            await sleep(450);
+            appendMessage(reaction.text, "received", reaction.sender);
+          }
+        }
+        await sleep(400);
+        showGroupDescription(data.final_plan);
+        updateChatPreview("Trip plan confirmed");
+        return;
+      }
+
+      if (Array.isArray(data.group_reactions) && data.group_reactions.length > 0) {
+        for (const reaction of data.group_reactions) {
+          await sleep(450);
+          appendMessage(reaction.text, "received", reaction.sender);
+        }
+      }
+
+      if (data.reply && !data.final_plan) {
+        await sleep(500);
+        appendMessage(data.reply, "received", "Planning Agent");
+        updateChatPreview(normalizeMessageText(data.reply));
+        if (Array.isArray(data.events) && data.events.length > 0) {
+          await sleep(250);
+          appendEventCards(data.events);
+        }
+      } else if (Array.isArray(data.events) && data.events.length > 0) {
+        await sleep(350);
+        appendEventCards(data.events);
+      }
+
+      if (data.poll && data.poll.status === "open") {
+        await sleep(400);
+        appendPoll(data.poll);
+        updateChatPreview("Vote: where to eat?");
+      }
+    }
+
+    async function sendMessage() {
+      const text = messageInput.value.trim();
+      if (!text || isSending) return;
+
+      isSending = true;
+      setInputEnabled(false);
+      messageInput.value = "";
+
+      appendMessage(text, "sent");
+      updateChatPreview(text);
+
+      if (!isAIChat(activeChat)) {
+        try {
+          const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text, chat_type: activeChat?.type }),
+          });
+          if (!response.ok) throw new Error("Server error");
+        } catch (err) {
+          console.error(err);
+        } finally {
+          isSending = false;
+          setInputEnabled(true);
+          messageInput.focus();
+        }
+        return;
+      }
+
+      showTyping();
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, chat_type: activeChat?.type }),
+        });
+
+        if (!response.ok) {
+          let detail = `Server error (${response.status})`;
+          try {
+            const err = await response.json();
+            if (err.detail) detail = typeof err.detail === "string" ? err.detail : JSON.stringify(err.detail);
+          } catch (_) {}
+          throw new Error(detail);
+        }
+
+        const data = await response.json();
+        hideTyping();
+        await renderTurnResponse(data);
+      } catch (err) {
+        hideTyping();
+        if (isAIChat(activeChat)) {
+          appendMessage(
+            err.message || "Could not reach the planning server. Make sure the backend is running.",
+            "received",
+            "Planning Agent"
+          );
+        }
+        console.error(err);
+      } finally {
+        isSending = false;
+        setInputEnabled(true);
+        messageInput.focus();
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    messageInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    async function loadWelcome() {
+      setInputEnabled(false);
+      try {
+        const response = await fetch("/chat/welcome");
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data.reply) {
+          appendMessage(data.reply, "received", "Planning Agent");
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setInputEnabled(true);
+        messageInput.focus();
+      }
+    }
+
+    initChatList();
+    renderChatList();
+    openGroupDescBtn.style.visibility = "hidden";
+  </script>
+</body>
+</html>

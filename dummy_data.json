@@ -1,0 +1,72 @@
+{
+  "chat_id": "grp_weekend_plans",
+  "chat_name": "Weekend Plans",
+  "unread_count": 0,
+  "last_read_message_id": "msg_8",
+  "participants": ["You", "Lucas", "Sally"],
+  "messages": [
+    {
+      "id": "msg_1",
+      "sender": "Lucas",
+      "text": "Yeah that's great!",
+      "timestamp": "2026-06-04T18:00:00+05:30",
+      "read": true
+    },
+    {
+      "id": "msg_2",
+      "sender": "Sally",
+      "text": "I'm so down for that!",
+      "timestamp": "2026-06-04T18:01:00+05:30",
+      "read": true
+    },
+    {
+      "id": "msg_3",
+      "sender": "Lucas",
+      "text": "Should be free then",
+      "timestamp": "2026-06-04T18:02:00+05:30",
+      "read": true
+    },
+    {
+      "id": "msg_4",
+      "sender": "Sally",
+      "text": "yeah i'm free then as well",
+      "timestamp": "2026-06-04T18:03:00+05:30",
+      "read": true
+    },
+    {
+      "id": "msg_5",
+      "sender": "Lucas",
+      "text": "I was thinking of a chill vibe?",
+      "timestamp": "2026-06-04T18:04:00+05:30",
+      "read": true
+    },
+    {
+      "id": "msg_6",
+      "sender": "You",
+      "text": "definitely",
+      "timestamp": "2026-06-04T18:05:00+05:30",
+      "read": true
+    },
+    {
+      "id": "msg_7",
+      "sender": "You",
+      "text": "lets meet at King's cross",
+      "timestamp": "2026-06-04T18:06:00+05:30",
+      "read": true
+    },
+    {
+      "id": "msg_8",
+      "sender": "Lucas",
+      "text": "ok!",
+      "timestamp": "2026-06-04T18:07:00+05:30",
+      "read": true
+    },
+    {
+      "id": "msg_9",
+      "sender": "Sally",
+      "text": "soo excited",
+      "timestamp": "2026-06-04T18:08:00+05:30",
+      "read": false
+    }
+  ]
+}
